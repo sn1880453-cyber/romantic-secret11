@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>رسالة سرّية 💌</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600&display=swap');
+    :root{
+      --bg1: #ffdde1;
+      --bg2: #ee9ca7;
+      --accent: #ff7eb3;
+      --accent-dark: #ff5e99;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      min-height:100vh;
+      margin:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      color:#333;
+    }
+    .container{
+      width:360px;
+      max-width:95%;
+    }
+    .card{
+      background: #fff;
+      border-radius:16px;
+      padding:20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      text-align:center;
+    }
+    h1{margin:0 0 12px;font-size:22px}
+    textarea, input[type="password"]{
+      width:100%;
+      padding:12px;
+      margin-top:8px;
+      border-radius:10px;
+      border:none;
+      font-size:15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      outline:none;
+    }
+    textarea{resize:vertical; min-height:90px}
+    .row{display:flex;gap:8px;align-items:center;margin-top:10px}
+    button{
+      background:var(--accent);
+      color:white;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:15px;
+    }
+    button.secondary{
+      background:#f1f1f1;color:#333;
+    }
+    button:active{transform:translateY(1px)}
+    .link-area{word-break:break-all;text-align:left;margin-top:12px;font-size:14px}
+    .small{font-size:13px;color:#666;margin-top:6px}
+    .hidden{display:none}
+
+    /* unlock view layout */
+    .unlock-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+    .bloom{
+      width:120px;height:120px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;
+      user-select:none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      transition:transform .3s ease, box-shadow .3s ease;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), rgba(255,255,255,0));
+    }
+    .bloom:active{transform:scale(.98)}
+    /* flower SVG will pulse */
+    .bloom svg{width:86%;height:86%;pointer-events:none}
+    @keyframes pulse {
+      0%{transform:scale(0.98)}
+      50%{transform:scale(1.06)}
+      100%{transform:scale(0.98)}
+    }
+    .bloom.pulse{animation:pulse 2s ease-in-out infinite}
+
+    /* reveal card */
+    .reveal{
+      margin-top:8px;
+      width:100%;
+      padding:14px;
+      border-radius:12px;
+      background: linear-gradient(135deg,#fff7fb,#ffeef6);
+      box-shadow: 0 8px 30px rgba(238,100,148,0.08);
+      transform-origin:center;
+      opacity:0; transform:translateY(8px) scale(.98);
+      transition:opacity .35s ease, transform .35s ease;
+      text-align:right;
+      direction: rtl;
+      white-space:pre-wrap;
+      font-size:15px;
+    }
+    .reveal.show{opacity:1; transform:translateY(0) scale(1)}
+
+    /* shake (wrong pass) */
+    @keyframes shake{
+      0%{transform:translateX(0)} 20%{transform:translateX(-6px)}
+      40%{transform:translateX(6px)} 60%{transform:translateX(-4px)}
+      80%{transform:translateX(4px)} 100%{transform:translateX(0)}
+    }
+    .shake{animation:shake .45s linear}
+
+    .copy-btn{background:#fff;border:1px solid #eee;color:#333;padding:8px;border-radius:8px;font-size:13px}
+    .link-output a{color:var(--accent-dark);text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- CREATE -->
+    <div class="card" id="create">
+      <h1>✨ اكتب رسالة سرّية ✨</h1>
+      <textarea id="message" placeholder="اكتب رسالتك هنا..."></textarea>
+      <input type="password" id="password" placeholder="كلمة السر" />
+      <div class="row">
+        <button onclick="createLink()">إنشاء رابط 💌</button>
+        <button class="secondary copy-btn" id="copyGenerated" onclick="copyLink()" title="انسخ الرابط" style="display:none">نسخ اللينك</button>
+      </div>
+      <p class="link-area link-output" id="link" style="display:none"></p>
+      <p class="small">انسخ الرابط وابعته للشخص المراد؛ الرسالة مش مخزنة على السيرفر، موجودة فقط باللينك المشفّر.</p>
+    </div>
+
+    <!-- UNLOCK -->
+    <div class="card hidden" id="unlock" style="margin-top:16px;text-align:center">
+      <h1>🔒 افتح الرسالة</h1>
+      <div class="unlock-wrap">
+        <div class="bloom pulse" id="bloom" title="اضغط لفتح الرسالة">
+          <!-- simple rose / envelope svg -->
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+            <g>
+              <path d="M32 8c7 0 12 5 12 12s-5 12-12 12-12-5-12-12S25 8 32 8z" fill="#ff7eb3"/>
+              <path d="M8 36c0-3 3-6 6-6h36c3 0 6 3 6 6v8c0 7-6 12-12 12H20c-6 0-12-5-12-12v-8z" fill="#fff"/>
+              <path d="M12 38l20 14 20-14" fill="none" stroke="#ff5e99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </div>
+
+        <div style="width:100%;display:flex;gap:8px;align-items:center">
+          <input type="password" id="unlockPass" placeholder="أدخل كلمة السر" />
+          <button class="" onclick="attemptReveal()">عرض 🔓</button>
+        </div>
+
+        <div id="revealCard" class="reveal" aria-live="polite" style="display:none"></div>
+        <p id="hint" class="small" style="margin-top:6px;color:#666">اضغط على الرمز أو أدخل كلمة السر ثم اضغط "عرض".</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // عناصر
+    const createDiv = document.getElementById('create');
+    const unlockDiv = document.getElementById('unlock');
+    const linkP = document.getElementById('link');
+    const copyBtn = document.getElementById('copyGenerated');
+    const bloom = document.getElementById('bloom');
+    const revealCard = document.getElementById('revealCard');
+    const unlockPassInput = document.getElementById('unlockPass');
+
+    // لو فيه بيانات في الرابط (hash) نعرض صفحة فتح القفل
+    if (location.hash.startsWith("#msg=")) {
+      createDiv.classList.add("hidden");
+      unlockDiv.classList.remove("hidden");
+    }
+
+    // -- تشفير وفك التشفير (مثل الكود الأصلي) --
+    async function encryptMessage(message, password) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(password),
+        { name: "PBKDF2" },
+        false,
+        ["deriveKey"]
+      );
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt,
+          iterations: 100000,
+          hash: "SHA-256",
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ciphertext = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        key,
+        enc.encode(message)
+      );
+      const combined = new Uint8Array([...salt, ...iv, ...new Uint8Array(ciphertext)]);
+      return btoa(String.fromCharCode(...combined));
+    }
+
+    async function decryptMessage(base64, password) {
+      try {
+        const data = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+        const salt = data.slice(0, 16);
+        const iv = data.slice(16, 28);
+        const ciphertext = data.slice(28);
+        const enc = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey(
+          "raw",
+          enc.encode(password),
+          { name: "PBKDF2" },
+          false,
+          ["deriveKey"]
+        );
+        const key = await crypto.subtle.deriveKey(
+          {
+            name: "PBKDF2",
+            salt,
+            iterations: 100000,
+            hash: "SHA-256",
+          },
+          keyMaterial,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+        const decrypted = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv },
+          key,
+          ciphertext
+        );
+        return new TextDecoder().decode(decrypted);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // إنشاء لينك
+    async function createLink() {
+      const message = document.getElementById("message").value.trim();
+      const password = document.getElementById("password").value;
+      if (!message || !password) return alert("اكتب الرسالة وكلمة السر!");
+      try {
+        const encrypted = await encryptMessage(message, password);
+        const url = location.origin + location.pathname + "#msg=" + encodeURIComponent(encrypted);
+        linkP.style.display = "block";
+        linkP.innerHTML = `<b>انسخ الرابط وابعته:</b><br><span style="font-size:13px">${url}</span><div style="margin-top:8px"><a href="${url}" target="_blank" rel="noreferrer">فتح المثال</a></div>`;
+        copyBtn.style.display = "inline-block";
+        copyBtn.dataset.link = url;
+      } catch (err) {
+        alert("حصل خطأ أثناء التشفير - جرب مرة تانية.");
+        console.error(err);
+      }
+    }
+
+    function copyLink(){
+      const url = copyBtn.dataset.link;
+      if (!url) return;
+      navigator.clipboard.writeText(url).then(()=>{
+        copyBtn.textContent = "تم النسخ ✅";
+        setTimeout(()=>copyBtn.textContent = "نسخ اللينك",1500);
+      }).catch(()=>alert("فشل النسخ — انسخ يدوياً."));
+    }
+
+    // محاولة فك وعرض (تُستدعى من الضغط على الزهرة أو زر العرض)
+    async function attemptReveal(){
+      const raw = location.hash.slice(5);
+      if (!raw) return alert("مافيش رسالة هنا!");
+      const base64 = decodeURIComponent(raw);
+      const pass = unlockPassInput.value;
+      // لو المستخدم ماكتبش باس، نعمل اهتزاز للزر/الصندوق ونتوقف
+      if (!pass) {
+        unlockPassInput.classList.add('shake');
+        setTimeout(()=>unlockPassInput.classList.remove('shake'),450);
+        return;
+      }
+      // نجرب نفك التشفير
+      const decrypted = await decryptMessage(base64, pass);
+      if (!decrypted) {
+        // خطأ في الباس
+        revealCard.style.display = 'none';
+        document.getElementById('hint').textContent = "❌ كلمة السر خاطئة. حاول تاني.";
+        unlockPassInput.classList.add('shake');
+        setTimeout(()=>{ unlockPassInput.classList.remove('shake'); },450);
+        return;
+      }
+      // عرض جميل مع أنيميشن
+      revealCard.textContent = decrypted;
+      revealCard.style.display = 'block';
+      // إظهار مع تأخير بسيط لعمل الانيميشن
+      setTimeout(()=>revealCard.classList.add('show'),10);
+      document.getElementById('hint').textContent = "✅ تم فك التشفير - تقدر تنسخ المحتوى لو احتجت.";
+    }
+
+    // ربط الحدث بالزهرة (نخليها تحاول فتح بعد طلب الباس في الحقل)
+    bloom.addEventListener('click', async ()=>{
+      // لو الحقل فاضي نطلب الباس (نشّط الاهتزاز)
+      if (!unlockPassInput.value) {
+        unlockPassInput.classList.add('shake');
+        setTimeout(()=>unlockPassInput.classList.remove('shake'),450);
+        return;
+      }
+      // لو فيه باس حاول فك
+      await attemptReveal();
+    });
+
+    // لو الصفحة متاحة للفتح (عند زيارتها مباشرة بواسطة اللينك) مانعرضش النص ولا نفك التشفير لحد ما المستخدم يتدخل
+    // (already ensured بتصميم الصفحة)
+
+    // لو فتح المستخدم اللينك من نفس المتصفح (hash موجود) نقدر نعرض مثال توضيحي
+    // — لا نعرض محتوى مشفّر على الصفحة بدون كلمة السر.
+    // (لا نحتاج تعليمات إضافية)
+
+    // دعم الضغط على Enter في حقل الباس
+    unlockPassInput.addEventListener('keydown', (e)=>{
+      if (e.key === 'Enter') attemptReveal();
+    });
+  </script>
+</body>
+</html>
